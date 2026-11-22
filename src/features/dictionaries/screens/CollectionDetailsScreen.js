@@ -17,6 +17,7 @@ export default function CollectionDetails() {
     const { t, i18n } = useTranslation();
     const route = useRoute();
     const { id, title, desc, count, level, owner } = route.params ?? {};
+    const lang = i18n.language;
 
     const [modalVisible, setModalVisible] = useState(false);
     const [selectedWord, setSelectedWord] = useState({ word: "", meaning: "" });
@@ -26,12 +27,12 @@ export default function CollectionDetails() {
     const [refreshing, setRefreshing] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
     const filteredDicts = (dicts || []).filter((dict) =>
-        dict.language === "ENG to TR" || dict.language?.startsWith("ENG")
+        lang === 'tr' ? dict.language === "ENG to TR" : dict.language === "TR to ENG"
     );
 
     const handleAddWord = (targetWord, meaningWord) => {
         setDictReload(true);
-        setSelectedWord({ word: targetWord, meaning: meaningWord });
+        setSelectedWord({ word: targetWord, meaning:meaningWord });
         setModalVisible(true);
     };
 
@@ -72,8 +73,8 @@ export default function CollectionDetails() {
 
 
     const renderWordItem = ({ item }) => {
-        const targetWord = item.word;
-        const meaningWord = item.meaning;
+        const targetWord = lang==='tr' ? item.word : item.meaning;
+        const meaningWord = lang === 'tr' ? item.meaning : item.word;
         return (
             <View style={[styles.collectionWordRow, { backgroundColor: dColors.wordItemBg, borderColor: dColors.wordItemBorder, shadowColor: dColors.cardShadow }]}>
                 <Image 

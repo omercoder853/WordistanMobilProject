@@ -11,6 +11,10 @@ import CustomToast from "@/shared/components/customToast/CustomToast";
 import CustomAlert from "@/shared/components/customAlert/CustomAlert";
 import {useTheme , ThemeProvider} from "@/contextapis/ThemeContext"
 import { useEffect } from "react";
+import { ErrorBoundary } from "@/shared/components/ErrorBoundary";
+import * as SplashScreen from "expo-splash-screen";
+
+SplashScreen.preventAutoHideAsync();
 
 function MainContent() {
   const {isDark,themeMode,colors} = useTheme();
@@ -18,6 +22,7 @@ function MainContent() {
 
   return (
     <View
+    onLayout={() => SplashScreen.hide()}
     style={{ flex: 1, backgroundColor: colors.common.background }}>
       <StatusBar style={isDark ? "light" : "dark"} 
       backgroundColor="transparent"/>
@@ -39,9 +44,11 @@ function MainContent() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <MainContent/>
-      </ThemeProvider>
+      <ErrorBoundary>
+        <ThemeProvider>
+          <MainContent/>
+        </ThemeProvider>
+      </ErrorBoundary>
     </SafeAreaProvider>
   );
 }

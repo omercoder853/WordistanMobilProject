@@ -78,7 +78,7 @@ const barStyles = StyleSheet.create({
     barValue: {
         fontSize: 13,
         fontWeight: "700",
-        color: "#1E1B4B",
+        color: "#64748B",
     },
     barTrack: {
         width: "100%",

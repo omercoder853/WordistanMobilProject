@@ -14,11 +14,12 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.wordistan.mobile",
+      "bundleIdentifier": "tr.com.wordistan.app",
       "icon": "./src/shared/assets/logo.png"
     },
     "android": {
-      "package": "com.wordistan.mobile",
+      "package": "tr.com.wordistan.app",
+      "versionCode": 1,
       "permissions": [
         "android.permission.VIBRATE"
       ],
@@ -41,7 +42,17 @@
         "expo-navigation-bar",
         {
           "enforceContrast": false,
-          "backgroundColor":"#00000000"
+          "backgroundColor": "#00000000"
+        }
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./src/shared/assets/logo.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#121214"
         }
       ]
     ],

@@ -17,6 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { storage } from "@/storage/storage";
 import { STORAGE_KEYS } from "@/constants/StorageKeys";
 import { useTheme } from "@/contextapis/ThemeContext";
+import { NetworkUtils } from "@/utils/NetworkUtils";
 
 export default function GameSetupPage() {
     const { t,i18n } = useTranslation();
@@ -40,6 +41,21 @@ export default function GameSetupPage() {
     const [modalVisible, setModalVisible] = useState(false);
     const [items, setItems] = useState([]);
     const [maxQuestion, setMaxQuestion] = useState(30);
+    const [isOnline, setIsOnline] = useState(null);
+
+    useEffect(() => {
+        const unsubscribe = NetworkUtils.listen(setIsOnline);
+        return unsubscribe;
+    }, []);
+
+    useEffect(() => {
+        if (isOnline === false && source === "collection") {
+            setSource(null);
+            setValue(null);
+            setItems([]);
+            setModalVisible(false);
+        }
+    }, [isOnline, source]);
 
     useEffect(() => {
         navigation.setOptions({ title: t('gameSettings')});
@@ -77,6 +93,8 @@ export default function GameSetupPage() {
 
     // Handle source selection (personal vs collection)
     const handleSelectSource = (selectedSource) => {
+        if (selectedSource === "collection" && isOnline !== true) return;
+
         setValue(null);
         setSource(selectedSource);
         if (selectedSource === "personal") {
@@ -111,7 +129,7 @@ export default function GameSetupPage() {
         return found ? found.label : null;
     }, [value, items]);
 
-    const validGame = Boolean(source && value);
+    const validGame = Boolean(source && value && (source !== "collection" || isOnline === true));
 
     const startGame = async () => {
         const finalSettings = {
@@ -175,19 +193,26 @@ export default function GameSetupPage() {
 
                             <TouchableOpacity
                                 activeOpacity={0.8}
+                                disabled={isOnline !== true}
+                                accessibilityRole="button"
+                                accessibilityState={{ disabled: isOnline !== true }}
+                                accessibilityHint={isOnline === false ? t("collectionsUnavailableOffline") : undefined}
                                 style={[
                                     pageStyles.sourceCardButton,
                                     { backgroundColor: colors.games.stepperBg, borderColor: colors.games.stepperBorder },
+                                    isOnline !== true && pageStyles.sourceCardButtonDisabled,
                                     source === "collection" && { backgroundColor: colors.common.primary, borderColor: colors.common.primary }
                                 ]}
                                 onPress={() => handleSelectSource("collection")}
                             >
                                 <View style={[pageStyles.iconCircle, { backgroundColor: isDark ? colors.common.surface : '#EDE9FE' }, source === "collection" && pageStyles.iconCircleActive]}>
-                                    <Feather name="grid" size={18} color={source === "collection" ? "#FFFFFF" : colors.common.primary} />
+                                    <Feather name={isOnline ? "grid" : "wifi-off"} size={18} color={source === "collection" ? "#FFFFFF" : isOnline ? colors.common.primary : "#F59E0B"} />
                                 </View>
-                                <Text style={[pageStyles.sourceText, { color: colors.games.textPrimary }, source === "collection" && pageStyles.sourceTextActive]}>
-                                    {t('collections') || "Koleksiyonlar"}
-                                </Text>
+                                <View style={pageStyles.collectionSourceLabel}>
+                                    <Text style={[pageStyles.sourceText, { color: colors.games.textPrimary }, source === "collection" && pageStyles.sourceTextActive]}>
+                                        {t('collections') || "Koleksiyonlar"}
+                                    </Text>
+                                </View>
                             </TouchableOpacity>
                         </View>
 
@@ -252,6 +277,7 @@ export default function GameSetupPage() {
                         )}
                         {gameType === "mp" && (
                             <MpSettings
+                                numberQuestions = {numberQuestion}
                                 perPage={perPage}
                                 setPerPage={setPerPage}
                             />
@@ -326,6 +352,7 @@ export default function GameSetupPage() {
                         ) : (
                             <FlatList
                                 data={items}
+                                showsVerticalScrollIndicator={false}
                                 keyExtractor={(item) => item.value.toString()}
                                 contentContainerStyle={{ paddingBottom: 24 }}
                                 renderItem={({ item }) => {
@@ -385,6 +412,15 @@ const pageStyles = StyleSheet.create({
         borderRadius: 16,
         borderWidth: 1.5,
         borderColor: '#E9E3FF',
+    },
+    sourceCardButtonDisabled: {
+        opacity: 0.55,
+    },
+    collectionSourceLabel: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
     },
     sourceCardButtonActive: {
         backgroundColor: '#5B3FD3',

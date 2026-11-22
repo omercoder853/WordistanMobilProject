@@ -284,7 +284,7 @@ export default function useExports() {
     </table>
 
     <div class="footer">
-        <span><strong class="footer-brand">Wordistan</strong> Mobile • Öğren, Keşfet, Genişlet</span>
+        <span><strong class="footer-brand">Wordistan</strong> Mobile • Keşfet, Kaydet, Öğren</span>
         <span>Dışa Aktarılma Tarihi: ${exportDate}</span>
     </div>
 </body>

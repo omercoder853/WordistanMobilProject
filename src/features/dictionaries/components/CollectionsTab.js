@@ -125,6 +125,7 @@ export default function Collections() {
             ) : (
                 <FlatList
                     style={{ flex: 1 }}
+                    nestedScrollEnabled
                     contentContainerStyle={filteredCollections.length === 0 ? { flexGrow: 1 } : { paddingBottom: 20 }}
                     showsVerticalScrollIndicator={false}
                     data={filteredCollections}
