@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { View, Modal, Text, TouchableOpacity, Animated, Easing, StyleSheet, Dimensions } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { useUserStats } from '@/contextapis/UserStatsContext';
+import { useAchievements } from '@/contextapis/AchievementsContext';
 import { useTranslation } from 'react-i18next';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +12,8 @@ const { width } = Dimensions.get('window');
 export default function LevelUpModal() {
     const { t } = useTranslation();
     const { levelUpInfo, dismissLevelUp } = useUserStats();
+    const { newAchievement } = useAchievements();
+    const shouldShow = !!levelUpInfo && !newAchievement;
 
     // 3D Flip animation for level number (Calendar page turn effect)
     const flipAnim = useRef(new Animated.Value(0)).current;
@@ -19,7 +22,7 @@ export default function LevelUpModal() {
     const modalProgress = useRef(new Animated.Value(0)).current;
 
     useEffect(() => {
-        if (levelUpInfo) {
+        if (shouldShow) {
             flipAnim.setValue(0);
             modalProgress.setValue(0.2);
 
@@ -44,9 +47,9 @@ export default function LevelUpModal() {
                 })
             ]).start();
         }
-    }, [levelUpInfo]);
+    }, [shouldShow]);
 
-    if (!levelUpInfo) return null;
+    if (!shouldShow) return null;
 
     const oldLevel = levelUpInfo?.oldLevel || 1;
     const newLevel = levelUpInfo?.newLevel || 2;

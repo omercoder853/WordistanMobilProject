@@ -6,7 +6,7 @@ import { useDictionary } from '@/contextapis/DictContext';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/contextapis/ThemeContext';
 
-export default function SaveWordModal({ modalVisible, setModalVisible, word, meaning, filteredDicts = [], isDaily = false }) {
+export default function SaveWordModal({ modalVisible, setModalVisible, word, meaning, filteredDicts = [], isDaily = false, lang }) {
     const { colors } = useTheme();
     const swColors = colors.saveWordModal;
     const modalStyles = useMemo(() => getModalStyles(swColors), [swColors]);
@@ -132,7 +132,7 @@ export default function SaveWordModal({ modalVisible, setModalVisible, word, mea
                         <View style={modalStyles.emptyState}>
                             <MaterialCommunityIcons name="book-off-outline" size={40} color={swColors.emptyIcon} />
                             <Text style={modalStyles.emptyTitle}>{t('noDictYet')}</Text>
-                            <Text style={modalStyles.emptyDesc}>{t('createDictFirst')}</Text>
+                            <Text style={modalStyles.emptyDesc}>{t('createDictFirst' , {lang:lang})}</Text>
                         </View>
                     )}
 

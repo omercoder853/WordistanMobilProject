@@ -8,12 +8,12 @@ import { useTheme } from "@/contextapis/ThemeContext";
 function MpSettings({ numberQuestions,perPage, setPerPage }) {
     const { t } = useTranslation();
     const { colors } = useTheme();
-    const max = Math.min(numberQuestions,6)
+    const max = Math.min(numberQuestions,8)
 
     return (
         <View>
             <Text style={[styles.setupOptionLabel, { color: colors.games.textPrimary }]}>{t('questionsPerPage')}</Text>
-            <NumericInput minValue={3} maxValue={max} value={perPage} setValue={setPerPage} quantity={t('qQuestionsPerPage') || "per page"} />
+            <NumericInput minValue={5} maxValue={max} value={perPage} setValue={setPerPage} quantity={t('qQuestionsPerPage') || "per page"} />
         </View>
     );
 }

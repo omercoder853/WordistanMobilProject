@@ -51,6 +51,7 @@ export default function LoginScreen() {
         hasLowercase: /[a-z]/.test(password),
         hasUppercase: /[A-Z]/.test(password),
         hasSpecialCharacter: /[^\w\s]/.test(password),
+        hasWhitespace : !password.includes(" ")
     };
     const isValidPassword = Object.values(passwordRequirements).every(Boolean);
     const anyError = !isValidEmail || !isValidPassword;
@@ -291,11 +292,11 @@ export default function LoginScreen() {
 
 
                                 <View style={styles.registerRow}>
-                                    <View style={[styles.divider, { borderColor: colors.common.border }]}></View>
+                                    <View style={[styles.divider, { backgroundColor: aColors.inputBorder}]}></View>
                                     <Text style={[styles.dontHaveAccountText, { color: aColors.linkSubtext }]}>
                                         {t('dontHaveAccount')}
                                     </Text>
-                                    <View style={[styles.divider, { borderColor: colors.common.border }]}></View>
+                                    <View style={[styles.divider, { backgroundColor: aColors.inputBorder}]}></View>
                                 </View>
                                 <TouchableOpacity
                                     style={[styles.registerButton,
@@ -333,7 +334,7 @@ const styles = StyleSheet.create({
     },
     divider: {
         flex: 1,
-        borderWidth: 0.75,
+        height:2,
         marginHorizontal: 5
     },
     keyboardAvoid: {

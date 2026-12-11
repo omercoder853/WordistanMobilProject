@@ -23,9 +23,10 @@ export default function Step3Account({ formData, updateFormField }) {
     const newPassword = password.trim();
     const passwordRequirements = {
         hasMinimumLength: newPassword.length >= 6,
-        hasLowercase: /[a-z]/.test(newPassword),
-        hasUppercase: /[A-Z]/.test(newPassword),
-        hasSpecialCharacter: /[^\w\s]/.test(newPassword),
+        hasLowercase: /[a-zçğıöşü]/.test(newPassword),
+        hasUppercase: /[A-ZÇĞİÖŞÜ]/.test(newPassword),
+        hasSpecialCharacter: /[^a-zA-ZçğıöşüÇĞİÖŞÜ0-9\s]/.test(newPassword),
+        hasWhitespace : !newPassword.includes(" ")
     };
     const validPassword = Object.values(passwordRequirements).every(Boolean);
     const validPasswordVerification = validPassword && password.trim() === passwordVerification.trim();

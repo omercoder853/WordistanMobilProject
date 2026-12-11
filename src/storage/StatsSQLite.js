@@ -119,6 +119,33 @@ const upsertUserStats = async (stats) => {
     }
     try {
         const db = await getDB();
+        const userId = String(stats.user_id);
+        const incomingDate = stats.last_activity_date ? String(stats.last_activity_date).slice(0, 10) : null;
+
+        // Yerelde senkronize edilmemiş log varsa veya yerel tarih daha yeniyse eski sunucu verisiyle ezme
+        const existing = await getUserStats(userId);
+        const unsyncedCount = await getUnsyncedLogCount(userId);
+        if (existing) {
+            const existingDate = existing.last_activity_date ? String(existing.last_activity_date).slice(0, 10) : null;
+            if (unsyncedCount > 0) {
+                return true;
+            }
+            if (existingDate && incomingDate && existingDate > incomingDate) {
+                return true;
+            }
+        }
+
+        // Yerelde zaten bozulmuş (0'a çekilmiş) eski tarihli seriyi sunucudan gelen eski değerle yeniden canlandırma
+        const yesterdayUTC = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        const alreadyBrokenLocally =
+            existing &&
+            existing.current_streak === 0 &&
+            incomingDate &&
+            incomingDate < yesterdayUTC &&
+            (existing.last_activity_date ? String(existing.last_activity_date).slice(0, 10) : null) === incomingDate;
+
+        const safeCurrentStreak = alreadyBrokenLocally ? 0 : (stats.current_streak || 0);
+
         await db.runAsync(
             `INSERT INTO user_stats (user_id, total_xp, current_streak, max_streak, last_activity_date, 
             translated_words, saved_words, dict_created, updated_at, level, xp_for_next, required_xp_for_level)
@@ -136,11 +163,11 @@ const upsertUserStats = async (stats) => {
                 xp_for_next = excluded.xp_for_next,
                 required_xp_for_level = excluded.required_xp_for_level`,
             [
-                String(stats.user_id),
+                userId,
                 stats.total_xp || 0,
-                stats.current_streak || 0,
+                safeCurrentStreak,
                 stats.max_streak || 0,
-                stats.last_activity_date || null,
+                incomingDate,
                 stats.translated_words || 0,
                 stats.saved_words || 0,
                 stats.dict_created || 0,
@@ -153,6 +180,21 @@ const upsertUserStats = async (stats) => {
         return true;
     } catch (error) {
         console.error("❌ Stats SQLite : upsertUserStats Hatası:", error.message);
+        return false;
+    }
+}
+
+const resetBrokenStreak = async (user_id) => {
+    if (!user_id) return false;
+    try {
+        const db = await getDB();
+        await db.runAsync(
+            `UPDATE user_stats SET current_streak = 0, updated_at = datetime('now') WHERE user_id = ?`,
+            [String(user_id)]
+        );
+        return true;
+    } catch (error) {
+        console.error("❌ Stats SQLite : resetBrokenStreak Hatası:", error.message);
         return false;
     }
 }
@@ -193,6 +235,7 @@ export const statsSQLite = {
     markLogsSynced : (ids) => markLogsSynced(ids),
     getUserStats : (user_id) => getUserStats(user_id),
     upsertUserStats : (stats) => upsertUserStats(stats),
+    resetBrokenStreak : (user_id) => resetBrokenStreak(user_id),
     updateLevelFields : (user_id, level, xp_for_next, required_xp_for_level) => updateLevelFields(user_id, level, xp_for_next, required_xp_for_level),
     getUnsyncedLogCount : (user_id) => getUnsyncedLogCount(user_id)
 }

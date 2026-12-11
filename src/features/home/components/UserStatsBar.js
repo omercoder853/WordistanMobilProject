@@ -30,8 +30,16 @@ const UserStatsBar = () => {
                         <AntDesign name="fire" size={22} color={statsColors.fireIcon} />
                     </View>
                     <View style={styles.statColumn}>
-                        <Text style={[styles.statValue, { color: statsColors.value }]}>{userStats?.current_streak || 0}</Text>
-                        <Text style={[styles.statLabel, { color: statsColors.label }]}>{t('days')} {t('streak')}</Text>
+                        {(userStats?.current_streak || 0) > 0 ? (
+                            <>
+                                <Text style={[styles.statValue, { color: statsColors.value }]}>{userStats.current_streak}</Text>
+                                <Text style={[styles.statLabel, { color: statsColors.label }]}>{t('days')} {t('streak')}</Text>
+                            </>
+                        ) : (
+                            <Text style={[styles.noStreakText, { color: statsColors.label }]} numberOfLines={2}>
+                                {t('noStreak')}
+                            </Text>
+                        )}
                     </View>
                 </View>
             </TouchableOpacity>)}
@@ -113,6 +121,11 @@ const styles = StyleSheet.create({
     },
     statColumn: {
         justifyContent: 'center',
+        flexShrink: 1,
+    },
+    noStreakText: {
+        fontSize: 13,
+        fontWeight: '700',
     },
     statValue: {
         fontWeight: '800',

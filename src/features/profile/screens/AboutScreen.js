@@ -88,7 +88,7 @@ export default function About() {
             <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
           </TouchableOpacity>
 
-          <View style={aboutStyles.separator} />
+          <View style={{height:2,backgroundColor:colors.profile.cardBorder}} />
 
           {/* Terms of Use */}
           <TouchableOpacity

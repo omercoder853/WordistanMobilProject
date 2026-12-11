@@ -106,7 +106,7 @@ export default function RegisterScreen() {
     const step0Error = (!validName && formData.first_name.length > 0) || (!validSurname && formData.last_name.length > 0);
 
     // Adım 2 Validasyonu
-    const usernameValid = (formData.nick_name || "").length >= 4;
+    const usernameValid = (formData.nick_name || "").length >= 4 && !formData.nick_name.includes(" ");
     const step1Valid = usernameValid && !!formData.language;
     const step1Error = formData.nick_name.length > 0 && !usernameValid;
 
@@ -116,9 +116,10 @@ export default function RegisterScreen() {
     const newPassword = (formData.password || "").trim();
     const passwordRequirements = {
         hasMinimumLength: newPassword.length >= 6,
-        hasLowercase: /[a-z]/.test(newPassword),
-        hasUppercase: /[A-Z]/.test(newPassword),
-        hasSpecialCharacter: /[^\w\s]/.test(newPassword),
+        hasLowercase: /[a-zçğıöşü]/.test(newPassword),
+        hasUppercase: /[A-ZÇĞİÖŞÜ]/.test(newPassword),
+        hasSpecialCharacter: /[^a-zA-ZçğıöşüÇĞİÖŞÜ0-9\s]/.test(newPassword),
+        hasWhitespace : !newPassword.includes(" ")
     };
     const validPassword = Object.values(passwordRequirements).every(Boolean);
     const validPasswordConfirm = validPassword && formData.password.trim() === (formData.password_confirm || "").trim();

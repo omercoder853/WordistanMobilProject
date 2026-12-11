@@ -43,8 +43,8 @@ export const initDatabase = async () => {
     CREATE TABLE IF NOT EXISTS user_stats (
     user_id TEXT PRIMARY KEY NOT NULL,
     total_xp INTEGER NOT NULL DEFAULT 0,
-    current_streak INTEGER NOT NULL DEFAULT 1,
-    max_streak INTEGER NOT NULL DEFAULT 1,
+    current_streak INTEGER NOT NULL DEFAULT 0,
+    max_streak INTEGER NOT NULL DEFAULT 0,
     last_activity_date TEXT,
     translated_words INTEGER NOT NULL DEFAULT 0,
     saved_words INTEGER NOT NULL DEFAULT 0,
@@ -92,7 +92,9 @@ export const initDatabase = async () => {
     DELETE FROM dictionaries WHERE id IS NULL OR id = 'null' OR id = 'undefined' OR id = '';
     DELETE FROM words WHERE id IS NULL OR id = 'null' OR id = 'undefined' OR id = '';
 
-    CREATE TRIGGER IF NOT EXISTS trigger_on_xp_log_added
+    DROP TRIGGER IF EXISTS trigger_on_xp_log_added;
+
+    CREATE TRIGGER trigger_on_xp_log_added
     AFTER INSERT ON xp_logs
     FOR EACH ROW
     BEGIN
@@ -109,30 +111,26 @@ export const initDatabase = async () => {
             total_xp = total_xp + NEW.amount,
 
             current_streak = CASE
-                WHEN NEW.action_type = 'streak' THEN
-                    CASE
-                        WHEN last_activity_date = date(NEW.created_at) THEN current_streak
-                        WHEN last_activity_date = date(NEW.created_at, '-1 day') THEN current_streak + 1
-                        ELSE 1
-                    END
+                WHEN last_activity_date IS NULL THEN 0
+                WHEN date(last_activity_date) = date(NEW.created_at) THEN current_streak
+                WHEN date(last_activity_date) = date(NEW.created_at, '-1 day') THEN current_streak + 1
+                WHEN date(NEW.created_at) > date(last_activity_date, '+1 day') THEN 0
                 ELSE current_streak
             END,
 
-            max_streak = CASE
-                WHEN NEW.action_type = 'streak' THEN
-                    MAX(
-                        max_streak,
-                        CASE
-                            WHEN last_activity_date = date(NEW.created_at) THEN current_streak
-                            WHEN last_activity_date = date(NEW.created_at, '-1 day') THEN current_streak + 1
-                            ELSE 1
-                        END
-                    )
-                ELSE max_streak
-            END,
+            max_streak = MAX(
+                max_streak,
+                CASE
+                    WHEN last_activity_date IS NULL THEN 0
+                    WHEN date(last_activity_date) = date(NEW.created_at) THEN current_streak
+                    WHEN date(last_activity_date) = date(NEW.created_at, '-1 day') THEN current_streak + 1
+                    WHEN date(NEW.created_at) > date(last_activity_date, '+1 day') THEN 0
+                    ELSE current_streak
+                END
+            ),
 
             last_activity_date = CASE
-                WHEN NEW.action_type = 'streak' AND (last_activity_date IS NULL OR date(NEW.created_at) > last_activity_date)
+                WHEN last_activity_date IS NULL OR date(NEW.created_at) > date(last_activity_date)
                 THEN date(NEW.created_at)
                 ELSE last_activity_date
             END,

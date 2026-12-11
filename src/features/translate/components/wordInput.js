@@ -8,7 +8,7 @@ import { useTheme } from "@/contextapis/ThemeContext";
 export default function InputArea({ setInput, setDisplay, input, suggestionDisplay, setSuggestionDisplay, from }) {
     const { colors } = useTheme();
     const tColors = colors.translate;
-    const data = filterData(input) != null ? filterData(input, from) : null;
+    const data = filterData(input, from);
     const [height, setHeight] = useState();
     const { t } = useTranslation();
 

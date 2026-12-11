@@ -17,7 +17,7 @@ export default function Step2Preferences({ formData, updateFormField, changeAppL
     const username = formData?.nick_name || "";
     const lang = formData?.language || appLang;
     const selectedAvatar = formData?.avatar_url || "avatar_1";
-    const usernameValid = username && username.length >= 4;
+    const usernameValid = username && username.length >= 4 && !username.includes(" ");
 
     const selectLanguage = (selectedLang) => {
         updateFormField("language", selectedLang);

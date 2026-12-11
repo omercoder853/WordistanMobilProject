@@ -10,6 +10,7 @@ import { UserStatsProvider } from "../contextapis/UserStatsContext";
 import { AchievementsProvider } from "../contextapis/AchievementsContext";
 import NewAchievement from "../shared/components/achievementEarningModal/newAchievementModal";
 import LevelUpModal from "../shared/components/LevelUpModal";
+import StreakModal from "../shared/components/StreakModal";
 import { GameProvider } from "../contextapis/GamesContext";
 import { NotificationProvider } from "../contextapis/NotificationContext";
 import { useTheme } from "@/contextapis/ThemeContext";
@@ -75,6 +76,7 @@ export default function AppNavigation() {
                         </GameProvider>
                         <NewAchievement />
                         <LevelUpModal />
+                        <StreakModal />
                     </AchievementsProvider>
                 </DictionaryProvider>
             </UserStatsProvider>

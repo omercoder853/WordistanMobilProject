@@ -98,6 +98,11 @@ const fetchStats = async () => {
             if (ok && data) {
                 console.log("✅ Stats API : fetchStats — Sunucudan başarıyla çekildi!")
                 await statsSQLite.upsertUserStats(data)
+                const effective = user_id ? await statsSQLite.getUserStats(user_id) : null
+                if (effective) {
+                    const { level, xp_for_next, required_xp_for_level } = calculateLevelFields(effective.total_xp)
+                    return responder(true, true, 200, { ...effective, level, xp_for_next, required_xp_for_level })
+                }
                 return responder(true, true, 200, data)
             } else {
                 console.log("❌ Stats API : fetchStats — Sunucu hatası:", status)

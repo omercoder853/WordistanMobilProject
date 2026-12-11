@@ -144,10 +144,6 @@ const aboutStyles = StyleSheet.create({
     fontWeight: "600",
     color: "#374151",
   },
-  separator: {
-    height: 1,
-    backgroundColor: "#F3F4F6",
-  },
 
   // ─── Help & Support ───
   contactHeader: {

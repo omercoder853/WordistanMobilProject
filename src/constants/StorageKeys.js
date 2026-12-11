@@ -11,6 +11,7 @@ export const STORAGE_KEYS = Object.freeze({
     DAILY_WORD: 'dailyWord',
     RECENT_WORDS: 'recentWords',
     SHOWN_ACHIEVEMENTS : 'shownAchievements',
+    STREAK_MODAL_STATE : 'streakModalState',
   },
   
   PREFERENCES:{

@@ -133,7 +133,14 @@ const DailyWord = () => {
             </LinearGradient>
 
             {/* Sözlük Seçim Modalı */}
-            <SaveWordModal modalVisible={modalVisible} setModalVisible={setModalVisible} filteredDicts={filteredDicts} word={word} meaning={meaning} isDaily={true} />
+            <SaveWordModal 
+            modalVisible={modalVisible} 
+            setModalVisible={setModalVisible} 
+            filteredDicts={filteredDicts} 
+            word={word} 
+            meaning={meaning} 
+            isDaily={true}
+            lang={lang === 'tr' ? "ENG to TR" : "TR to ENG"} />
         </>
     );
 };

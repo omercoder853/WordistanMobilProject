@@ -197,6 +197,7 @@ export default function ResultArea({ display, result, from }) {
                 filteredDicts={filteredDicts}
                 word={result?.word}
                 meaning={selectedMeaning || result?.meanings?.[0]?.meaning}
+                lang={from === 'EN' ? "ENG to TR" : "TR to ENG"}
             />
         </>
     );

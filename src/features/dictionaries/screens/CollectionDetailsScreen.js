@@ -145,6 +145,7 @@ export default function CollectionDetails() {
                 filteredDicts={filteredDicts}
                 word={selectedWord.word}
                 meaning={selectedWord.meaning}
+                lang={lang === 'tr' ? "ENG to TR" : "TR to ENG"}
             />
         </SafeAreaView>
     );

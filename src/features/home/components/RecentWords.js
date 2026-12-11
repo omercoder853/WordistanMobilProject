@@ -55,9 +55,9 @@ const RecentWords = ({ recentWords }) => {
   // Filter dictionaries matching translation direction:
   // If item.from === "TR", only TR -> ENG dictionaries
   // If item.from === "ENG", only ENG -> TR dictionaries
+  const wordFrom = selectedWord?.from || "TR";
   const filteredDicts = (dicts || []).filter((dict) => {
     if (!selectedWord) return false;
-    const wordFrom = selectedWord.from || "TR";
     if (wordFrom === "TR") {
       return dict.language === "TR to ENG" || dict.language?.startsWith("TR");
     } else {
@@ -84,7 +84,13 @@ const RecentWords = ({ recentWords }) => {
       </View>
 
       {/* Sözlük Seçim Modalı */}
-      <SaveWordModal modalVisible={modalVisible} setModalVisible={setModalVisible} word={selectedWord?.word || ''} meaning={selectedWord?.meaning || ''} filteredDicts={filteredDicts} />
+      <SaveWordModal 
+      modalVisible={modalVisible} 
+      setModalVisible={setModalVisible} 
+      word={selectedWord?.word || ''} 
+      meaning={selectedWord?.meaning || ''} 
+      filteredDicts={filteredDicts}
+      lang={wordFrom === "TR" ? "TR to ENG" : "ENG to TR"} />
     </>
   );
 };
